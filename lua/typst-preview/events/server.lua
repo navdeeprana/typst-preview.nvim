@@ -27,6 +27,10 @@ function M.add_listeners(s)
         column = max_column
       end
       vim.api.nvim_win_set_cursor(0, { row, column })
+      -- center the current line in the buffer
+      vim.api.nvim_win_call(0, function()
+        vim.cmd 'normal! zz'
+      end)
       vim.defer_fn(function()
         s.suppress = false
       end, 100)
