@@ -1,5 +1,4 @@
 local events = require 'typst-preview.events'
-local fetch = require 'typst-preview.fetch'
 local utils = require 'typst-preview.utils'
 local config = require 'typst-preview.config'
 local servers = require 'typst-preview.servers'
@@ -37,20 +36,6 @@ function M.create_commands()
 
   ---@param mode mode?
   local function preview_on(mode)
-    -- check if binaries are available and tell them to fetch first
-    for _, bin in pairs(fetch.bins_to_fetch()) do
-      if
-        not config.opts.dependencies_bin[bin.name] and not fetch.up_to_date(bin)
-      then
-        utils.notify(
-          bin.name
-            .. ' not found or out of date\nPlease run :TypstPreviewUpdate first!',
-          vim.log.levels.ERROR
-        )
-        return
-      end
-    end
-
     local path = get_path()
     if path == nil then
       return
@@ -69,10 +54,6 @@ function M.create_commands()
       utils.visit(s.link)
     end
   end
-
-  vim.api.nvim_create_user_command('TypstPreviewUpdate', function()
-    fetch.fetch(false)
-  end, {})
 
   vim.api.nvim_create_user_command('TypstPreview', function(opts)
     local mode

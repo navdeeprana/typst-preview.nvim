@@ -1,4 +1,3 @@
-local fetch = require 'typst-preview.fetch'
 local utils = require 'typst-preview.utils'
 local config = require 'typst-preview.config'
 
@@ -13,8 +12,7 @@ local M = {}
 local function spawn(path, host, port, mode, callback)
   local server_stdout = assert(vim.uv.new_pipe())
   local server_stderr = assert(vim.uv.new_pipe())
-  local tinymist_bin = config.opts.dependencies_bin['tinymist']
-      or (utils.get_data_path() .. fetch.get_tinymist_bin_name())
+  local tinymist_bin = config.opts.dependencies_bin['tinymist'] or 'tinymist'
   local args = {
     'preview',
     '--invert-colors',
@@ -23,11 +21,9 @@ local function spawn(path, host, port, mode, callback)
     mode,
     '--no-open',
     '--data-plane-host',
-    host .. ':0',
+    host .. ':' .. port,
     '--control-plane-host',
     host .. ':0',
-    '--static-file-host',
-    host .. ':' .. port,
     '--root',
     config.opts.get_root(path),
   }
@@ -81,8 +77,7 @@ local function spawn(path, host, port, mode, callback)
     local stdout = assert(vim.uv.new_pipe())
     local stderr = assert(vim.uv.new_pipe())
     local addr = 'ws://' .. host .. '/'
-    local websocat_bin = config.opts.dependencies_bin['websocat']
-        or (utils.get_data_path() .. fetch.get_websocat_bin_name())
+    local websocat_bin = config.opts.dependencies_bin['websocat'] or 'websocat'
     local websocat_handle, _ = assert(vim.uv.spawn(websocat_bin, {
       args = {
         '-B',
@@ -155,20 +150,19 @@ local function spawn(path, host, port, mode, callback)
         spawn(path, host, port + 1, mode, callback)
       end, 0)
     end
-    local control_host = find_host(
-      server_output,
-      'Control plane server listening on: '
-    ) or find_host(server_output, 'Control panel server listening on: ')
-    local static_host =
-        find_host(server_output, 'Static file server listening on: ')
+    local control_host =
+        find_host(server_output, 'Control panel server listening on: ')
+    -- tinymist serves the frontend on the data plane host.
+    local frontend_host =
+        find_host(server_output, 'Data plane server listening on: ')
     if control_host then
       utils.debug 'Connecting to server'
       connect(control_host)
     end
-    if static_host then
+    if frontend_host then
       utils.debug 'Setting link'
       vim.defer_fn(function()
-        utils.visit(static_host)
+        utils.visit(frontend_host)
         if callback_param ~= nil then
           assert(
             type(callback_param.close) == 'function'
@@ -180,10 +174,10 @@ local function spawn(path, host, port, mode, callback)
             callback_param.close,
             callback_param.write,
             callback_param.read,
-            static_host
+            frontend_host
           )
         else
-          callback_param = static_host
+          callback_param = frontend_host
         end
       end, 0)
     end

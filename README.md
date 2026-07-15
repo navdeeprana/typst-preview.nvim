@@ -17,7 +17,12 @@ https://github.com/chomosuke/typst-preview.nvim/assets/38484873/9f8ecf0f-aa1c-4e
 ## 📦 Installation
 
 #### Dependencies
-- curl
+
+You must install these yourself and have them available on your `PATH` (or
+point to them via `dependencies_bin`, see [Configuration](#️-configuration)):
+
+- [tinymist](https://github.com/Myriad-Dreamin/tinymist)
+- [websocat](https://github.com/vi/websocat)
 
 **Lazy.nvim:**
 
@@ -55,11 +60,6 @@ plugin, i.e., `v1.1.*` instead of `v1.*`.
 
 ### Commands / Functions:
 
-- `:TypstPreviewUpdate` or `require 'typst-preview'.update()`:
-  - Download the necessary binaries to
-    `vim.fn.fnamemodify(vim.fn.stdpath 'data' .. '/typst-preview/', ':p')`.
-  - This must be run before any other commands can be run. It is implicitly ran
-    when calling `setup {}`.
 - `:TypstPreview`:
   - Start the preview. Optionally, the desired preview mode can be specified:
     `:TypstPreview document` (default) or `:TypstPreview slide` for slide mode.
@@ -81,9 +81,9 @@ plugin, i.e., `v1.1.*` instead of `v1.*`.
 
 ## ⚙️ Configuration
 
-This plugin should work out of the box with no configuration. However, calling
-`setup()` is required to ensure that the binaries that the plugin depends on are
-downloaded and up to date.
+This plugin should work out of the box with no configuration, as long as
+`tinymist` and `websocat` are installed and on your `PATH`. Calling `setup()`
+is still required to register the plugin's commands.
 
 ### Default
 
@@ -118,9 +118,7 @@ require 'typst-preview'.setup {
   follow_cursor = true,
 
   -- Provide the path to binaries for dependencies.
-  -- Setting this will skip the download of the binary by the plugin.
-  -- Warning: Be aware that your version might be older than the one
-  -- required.
+  -- When nil, the plugin looks for `tinymist` and `websocat` on your PATH.
   dependencies_bin = {
     tinymist = nil,
     websocat = nil
